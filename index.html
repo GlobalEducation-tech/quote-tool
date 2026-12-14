@@ -132,7 +132,7 @@ if(sessionStorage.getItem("getc_auth")==="1"){document.addEventListener("DOMCont
 else{document.addEventListener("DOMContentLoaded",()=>{const i=document.getElementById("pw-input");if(i)i.focus();});}
 </script>
 <div class="app">
-  <h1>海外プログラム見積計算ツール <span id="app-version" style="font-size:11px;color:#999;font-weight:400">ver 2026-12-14c</span></h1>
+  <h1>海外プログラム見積計算ツール <span id="app-version" style="font-size:11px;color:#999;font-weight:400">ver 2026-12-14d</span></h1>
 
   <!-- 保存済み見積もり -->
   <div class="card">
@@ -1067,6 +1067,17 @@ function addUsProgToSection(sid) {
   s.addons.push({id:++dIdx, type:"nyu-sps", qty:1, markupPct:0, school:s.school, campus:s.campus});
   renderSchoolSections(); calcAll();
 }
+// ビジネススクール手入力：実施日程の表示（例：2027/4/5〜2027/4/9）と見積書用の名称
+function bcPeriodText(b) {
+  const f = d => d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_,y,m,dd)=>`${y}/${+m}/${+dd}`) : "";
+  if (!b.start && !b.end) return "";
+  return `${f(b.start)}〜${f(b.end)}`;
+}
+function bcItemName(b, fallback) {
+  const nm = [b.schoolName, b.desc].map(x=>(x||"").trim()).filter(Boolean).join(" ") || fallback;
+  const pd = bcPeriodText(b);
+  return pd ? `${nm}（${pd}）` : nm;
+}
 function renderUsProgBlock(b, i, sid) {
   const usdPrices = {"nyu-sps":1500,"ama-3day":3200,"ama-5day":4400};
   const labels = {"nyu-sps":"NYU SPS（$1,500）","ama-3day":"AMA 3 Day（$3,200）","ama-5day":"AMA 5 Day（$4,400）","bc-foreign":"原価を入力（外貨建て）","bc-jpy":"日本円で入力"};
@@ -1075,6 +1086,15 @@ function renderUsProgBlock(b, i, sid) {
   const mk = parseFloat(b.markupPct)||0;
   const esc = v => String(v??"").replace(/"/g,"&quot;");
   const ro = `readonly style="background:#f5f5f3;color:#888"`;
+  // 手入力（原価・日本円）共通：スクール名・プログラム名・実施日程
+  const infoHtml = `<div class="field-grid g2">
+      <div class="field"><label>ビジネススクール名</label><input type="text" value="${esc(b.schoolName)}" placeholder="例：American Management Association" onchange="updateAddon(${b.id},'schoolName',this.value)"></div>
+      <div class="field"><label>プログラム名</label><input type="text" value="${esc(b.desc)}" placeholder="例：Leadership Development Program" onchange="updateAddon(${b.id},'desc',this.value)"></div></div>
+    <div class="field-grid g3">
+      <div class="field"><label>プログラム開始日</label><input type="date" value="${esc(b.start)}" onchange="updateAddon(${b.id},'start',this.value)"></div>
+      <div class="field"><label>プログラム終了日</label><input type="date" value="${esc(b.end)}" ${b.start?`min="${esc(b.start)}"`:""} onchange="updateAddon(${b.id},'end',this.value)"></div>
+      <div class="field"><label>実施日程</label><input type="text" value="${bcPeriodText(b)||"—"}" ${ro}></div></div>
+    ${b.start&&b.end&&b.end<b.start?`<div style="font-size:11px;color:#c0392b;margin-bottom:6px">⚠️ 終了日が開始日より前になっています</div>`:""}`;
   let extra="";
   if (usdPrices[b.type]) {
     const baseUSD = usdPrices[b.type];
@@ -1085,18 +1105,18 @@ function renderUsProgBlock(b, i, sid) {
   } else if (b.type==="bc-foreign") {
     const cur=b.currency||"USD";
     const currOpts=["USD","GBP","EUR","CHF","CAD","AUD","SGD","NZD","CNY","MYR","TWD","KRW","INR","THB"].map(c=>`<option value="${c}" ${cur===c?"selected":""}>${c}</option>`).join("");
-    extra=`<div class="field-grid g2">
-      <div class="field"><label>プログラム名（見積書に表示）</label><input type="text" value="${esc(b.desc)}" placeholder="例：AMA Leadership Program" onchange="updateAddon(${b.id},'desc',this.value)"></div>
-      <div class="field"><label>通貨</label><select onchange="updateAddon(${b.id},'currency',this.value)">${currOpts}</select></div></div>
-    <div class="field-grid g3">
+    extra=`${infoHtml}
+    <div class="field-grid g4">
+      <div class="field"><label>通貨</label><select onchange="updateAddon(${b.id},'currency',this.value)">${currOpts}</select></div>
       <div class="field"><label>単価（原価・${cur}）</label><input type="number" value="${b.amount||""}" min="0" placeholder="0" oninput="updateAddon(${b.id},'amount',this.value)"></div>
       <div class="field"><label>上乗せ率（%）</label><input type="number" value="${b.markupPct||0}" min="0" max="100" oninput="updateAddon(${b.id},'markupPct',this.value)"></div>
       <div class="field"><label>小計（${cur}）</label><input type="text" value="${((parseFloat(b.amount)||0)*qty*(1+mk/100)).toLocaleString(undefined,{maximumFractionDigits:2})}" ${ro}></div></div>
     <div style="font-size:11px;color:#888;line-height:1.5">海外プログラム費用としてTTS・TTS上乗せ率で円換算します（コミッションなし）</div>`;
   } else if (b.type==="bc-jpy") {
-    extra=`<div class="field-grid g2">
-      <div class="field"><label>プログラム名（見積書に表示）</label><input type="text" value="${esc(b.desc)}" placeholder="例：〇〇ビジネススクール 受講料" onchange="updateAddon(${b.id},'desc',this.value)"></div>
-      <div class="field"><label>単価（円）</label><input type="number" value="${b.amountJPY||""}" min="0" placeholder="0" oninput="updateAddon(${b.id},'amountJPY',this.value)"></div></div>
+    extra=`${infoHtml}
+    <div class="field-grid g2">
+      <div class="field"><label>単価（円）</label><input type="number" value="${b.amountJPY||""}" min="0" placeholder="0" oninput="updateAddon(${b.id},'amountJPY',this.value)"></div>
+      <div class="field"></div></div>
     <div style="font-size:11px;color:#888;line-height:1.5">円建て費用として見積に計上します（為替換算なし・粗利には含めません）</div>`;
   }
   return `<div class="course-block">
@@ -1165,7 +1185,7 @@ function updateAddon(id, field, val) {
     if(val&&SCHOOLS[val]){const k=Object.keys(SCHOOLS[val].campuses);if(k.length===1)b.campus=k[0];}
     renderSchoolSections();calcAll();
   } else if(field==="campus"){b.campus=val;b.airport="";renderSchoolSections();calcAll();}
-  else if(field==="type"){b[field]=val;renderSchoolSections();calcAll();}
+  else if(field==="type"||field==="start"||field==="end"){b[field]=val;renderSchoolSections();calcAll();}
   else if(field==="desc"){b[field]=val;calcAll();}
   else{b[field]=val;calcAll();}
 }
@@ -1823,12 +1843,12 @@ function calcAll() {
       if(b.type==="action-learning"){const amtJPY=150000*qty;const el=document.getElementById("d"+b.id+"-sub");if(el)el.textContent=fmtJPY(amtJPY);b._jpyTotal=amtJPY;b._label=`アクションラーニングプロジェクト × ${qty}`;allJpyAddons.push({label:b._label,jpy:amtJPY,type:b.type,included:!!b.included});return;}
 
       // ビジネススクール/ビジネスコース：日本円で入力（円建て費用・粗利に含めない）
-      if(b.type==="bc-jpy"){const amtJPY=(parseFloat(b.amountJPY)||0)*qty;const el=document.getElementById("d"+b.id+"-sub");if(el)el.textContent=fmtJPY(amtJPY);b._jpyTotal=amtJPY;b._label=(b.desc||"ビジネスコース（円建て）")+(qty>1?` × ${qty}`:"");if(amtJPY>0)allJpyAddons.push({label:b._label,jpy:amtJPY,type:b.type});return;}
+      if(b.type==="bc-jpy"){const amtJPY=(parseFloat(b.amountJPY)||0)*qty;const el=document.getElementById("d"+b.id+"-sub");if(el)el.textContent=fmtJPY(amtJPY);b._jpyTotal=amtJPY;b._label=bcItemName(b,"ビジネスコース（円建て）")+(qty>1?` × ${qty}`:"");if(amtJPY>0)allJpyAddons.push({label:b._label,jpy:amtJPY,type:b.type});return;}
       // ビジネススクール/ビジネスコース：原価を外貨で入力（TTS換算・上乗せ可・コミッションなし）
       if(b.type==="bc-foreign"){
         const cur=b.currency||"USD"; const mk=parseFloat(b.markupPct)||0;
         const loc=(parseFloat(b.amount)||0)*qty*(1+mk/100);
-        const nm=b.desc||"ビジネスコース";
+        const nm=bcItemName(b,"ビジネスコース");
         const el=document.getElementById("d"+b.id+"-sub");if(el)el.textContent=fmtC(loc,cur);
         if(loc>0){
           const gKey=cur==="USD"?"__usd_addon_"+s.id+"__":"__bc_addon_"+s.id+"_"+cur+"__";
