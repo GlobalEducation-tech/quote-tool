@@ -3842,3 +3842,162 @@ PRICE_YEARS_OVERRIDE.anglocontinental = { "bournemouth": [2026], "bournemouth-20
   CURRENCIES.zabaan = "INR";
   PRIVATE_LESSON_PRICES.zabaan = { "new-delhi": 2450 };
 })();
+
+// =====================================================================
+// 2026-12-14 追加: SSLC 2027年版 / Rennert New York 2027年版 / Mandarin House（2026 USD Price List）
+// =====================================================================
+(function(){
+  // ---- SSLC Language College 2027年版 ----------------------------------------
+  // 出典: SSLC Fee Information 2027（Update Nov 12, 2026）／2027 SSLC・VIC Homestay Fees（2027/1/1以降開始の滞在）
+  // ・授業料・教材費・登録費・送迎は2026年版から据え置き
+  // ・ホームステイ ハイシーズン: 5/30〜8/29（滞在日ベース）。19歳以上表はVancouver・Victoria共通（2026年版の表の食い違いは2027年版で解消）
+  // ・18歳以下表はVancouverキャンパスのみ
+  const SS_NOTE = "2027年版（2027/1/1以降申込）・授業料は2026年版から据え置き。※コミッション率要確認（2026年版と同じ25%で仮置き）。毎週月曜開始。手動追加費用: 医療保険$3/日・特別食$10/日・個室バス$80/週・延泊$80/泊・TOEIC IP $90・Pathway申請$380・2人目家族登録$80/手配$150・Custodian Letter要問合せ。教材費は36週超で+$10/週（手動）";
+  const ssMat = { type:"bracket", brackets:[{maxWeeks:4,fee:120},{maxWeeks:11,fee:180},{maxWeeks:19,fee:290},{maxWeeks:27,fee:410},{maxWeeks:999,fee:490}] };
+  const ssMatS = { type:"bracket", brackets:[{maxWeeks:4,fee:70},{maxWeeks:11,fee:90},{maxWeeks:19,fee:140},{maxWeeks:27,fee:200},{maxWeeks:999,fee:245}] };
+  const ssESL = () => ({
+    "esl25": { name:"ESL 25h/週", type:"group", prices:[430,420,395], brackets:[1,12,24], extraPerWeek:395, commission:0.25, note:SS_NOTE },
+    "esl20": { name:"ESL 20h/週", type:"group", prices:[385,375,350], brackets:[1,12,24], extraPerWeek:350, commission:0.25 },
+    "esl15": { name:"ESL 15h/週", type:"group", prices:[320,300,280], brackets:[1,12,24], extraPerWeek:280, commission:0.25 },
+  });
+  const ssHS19 = {
+    "hs-private-full": { name:"ホームステイ 個室・3食（19歳以上）",  low:350, peak:385, placementFee:260 },
+    "hs-private-half": { name:"ホームステイ 個室・2食（19歳以上）",  low:330, peak:360, placementFee:260 },
+    "hs-shared-full":  { name:"ホームステイ 相部屋・3食（19歳以上・2名同時申込のみ）", low:320, peak:350, placementFee:260 },
+    "hs-shared-half":  { name:"ホームステイ 相部屋・2食（19歳以上・2名同時申込のみ）", low:310, peak:340, placementFee:260 },
+  };
+  const ssAir = { "Pick Up": 150, "Drop Off": 130, "往復": 280, "UM Pick Up (未成年単独)": 215, "UM Drop Off (未成年単独)": 220 };
+
+  SCHOOLS.sslc.campuses["vancouver-2027"] = {
+    name: "Vancouver（2027年版）", country: "Canada", regFee: 180, peakSupp: 0,
+    accomPeakStart: "05-30", accomPeakEnd: "08-30",
+    materialsFee: ssMat,
+    courses: Object.assign(ssESL(), {
+      "esl10": { name:"ESL 10h/週（BE Part-time / CACCT 10hもこの料金）", type:"group", prices:[220,210,200], brackets:[1,12,24], extraPerWeek:200, commission:0.25, materialsFee:ssMatS },
+      "esl5":  { name:"ESL 5h/週", type:"group", prices:[115,110,105], brackets:[1,12,24], extraPerWeek:105, commission:0.25, materialsFee:ssMatS },
+      "pmm25":   { name:"PMM Power Speaking & Modern Media 25h/週（4週〜）", type:"group", prices:[430], brackets:[1], extraPerWeek:430, commission:0.25, materialsFee:{type:"fixed",fee:100} },
+      "ielts25": { name:"IELTS Test Preparation 25h/週（4週〜）",             type:"group", prices:[430], brackets:[1], extraPerWeek:430, commission:0.25, materialsFee:{type:"fixed",fee:210} },
+      "epe25":   { name:"EPE English for Post-Secondary Education 25h/週（4週〜・指定開始日）", type:"group", prices:[430], brackets:[1], extraPerWeek:430, commission:0.25, materialsFee:{type:"fixed",fee:280}, note:"2027年の開始日はPrice Listに記載なし・要確認" },
+      "be25":    { name:"BE Business English 25h/週（4週〜・季節開講）",      type:"group", prices:[430], brackets:[1], extraPerWeek:430, commission:0.25, materialsFee:{type:"fixed",fee:160}, note:"季節開講。2027年の開講日は要確認" },
+      "me25":    { name:"ME Medical English 25h/週（4週〜・季節開講）",       type:"group", prices:[510], brackets:[1], extraPerWeek:510, commission:0.25, materialsFee:{type:"fixed",fee:280}, note:"季節開講。2027年の開講日は要確認" },
+      "children-esl": { name:"Children ESL 6-12歳（保護者同伴・2週〜）", type:"group", prices:[495,470], brackets:[1,5], extraPerWeek:470, commission:0.25,
+        materialsFee:{ type:"bracket", brackets:[{maxWeeks:4,fee:130},{maxWeeks:999,fee:175}] }, note:"ECF 2027: Winter 1/4-2/26, Summer 7/5-8/27" },
+      "winter-camp-hs":  { name:"Junior Winter Camp ホームステイ付 13-17歳（2027/1/4-1/29・2-4週）", type:"grandline-fixed", priceTable:[0,0,3380,4525,5650], materialsFee:{type:"fixed",fee:0}, commission:0.25, note:"2027年版・2026年版と同額。登録費$180が自動加算されます（要確認）" },
+      "winter-camp-day": { name:"Junior Winter Camp 宿泊なし 13-17歳（2027/1/4-1/29・2-4週）",       type:"grandline-fixed", priceTable:[0,0,2150,2950,3730], materialsFee:{type:"fixed",fee:0}, commission:0.25 },
+      "summer-camp-hs":  { name:"Good Time Summer ホームステイ付 13-17歳（2027/7/6-8/22・2-4週+Extra週$1,400）", type:"grandline-fixed", priceTable:[0,0,3520,4730,5800,7200,8600,10000], materialsFee:{type:"fixed",fee:0}, commission:0.25, note:"2027年版・値上げ（2026: 2週$3,500）。5週以上は4週料金+Extra週$1,400/週" },
+      "summer-camp-day": { name:"Good Time Summer 宿泊なし 13-17歳（2027/7/6-8/22・2-4週+Extra週$1,050）",       type:"grandline-fixed", priceTable:[0,0,2100,2800,3500,4550,5600,6650], materialsFee:{type:"fixed",fee:0}, commission:0.25, note:"2027年版・Extra週が$1,025→$1,050に値上げ" },
+    }),
+    accom: Object.assign({ "none": { name:"なし", low:0, peak:0 } }, ssHS19, {
+      "hs-u18-private-full": { name:"ホームステイ 個室・3食（18歳以下）",  low:370, peak:405, placementFee:260 },
+      "hs-u18-private-half": { name:"ホームステイ 個室・2食（18歳以下）",  low:355, peak:385, placementFee:260 },
+      "hs-u18-shared-full":  { name:"ホームステイ 相部屋・3食（18歳以下・2名同時申込のみ）", low:345, peak:375, placementFee:260 },
+      "hs-u18-shared-half":  { name:"ホームステイ 相部屋・2食（18歳以下・2名同時申込のみ）", low:335, peak:365, placementFee:260 },
+    }),
+    airports: ssAir
+  };
+  SCHOOLS.sslc.campuses["victoria-2027"] = {
+    name: "Victoria（2027年版）", country: "Canada", regFee: 180, peakSupp: 0,
+    accomPeakStart: "05-30", accomPeakEnd: "08-30",
+    materialsFee: ssMat,
+    courses: Object.assign(ssESL(), {
+      "ielts25": { name:"IELTS Test Preparation 25h/週（4週〜）", type:"group", prices:[430], brackets:[1], extraPerWeek:430, commission:0.25, materialsFee:{type:"fixed",fee:210} },
+    }),
+    // 2027年版のJunior Camp（Good Time Summer）はVancouverのみ記載
+    accom: Object.assign({ "none": { name:"なし", low:0, peak:0 } }, ssHS19),
+    airports: ssAir
+  };
+  PRIVATE_LESSON_PRICES.sslc["vancouver-2027"] = 90;   // $90/60分・4週ごとに最低12回
+  PRIVATE_LESSON_PRICES.sslc["victoria-2027"]  = 90;
+  PRICE_YEARS_OVERRIDE.sslc = { "vancouver":[2026], "victoria":[2026], "vancouver-2027":[2027], "victoria-2027":[2027] };
+
+  // ---- Rennert New York 2027年版 ---------------------------------------------
+  // 出典: Rennert New York Fees and Dates 2027（2026/10/15）
+  // ・American English・Professional Group・宿泊・登録費$155・教材$69・送迎は2026年版から据え置き
+  // ・夏季ホームステイ加算 $35/週（6/1〜8/30）・Christmas週$50・教材$69は index.html 側で自動計上
+  const RN_NOTE = "2027年版。※コミッション率は2026年版と同じ25%で仮置き（要確認）。休校日: 1/1, 2/15, 5/31, 6/18, 7/5, 9/6, 11/25-26, 12/20-24。22レッスン/週以上はF-1学生ビザが必要。手動追加: 保険$4.20/日・特別食$45/週・18歳未満ホームステイ$25/週・Express mail $85";
+  SCHOOLS.rennert.campuses["new-york-2027"] = {
+    name: "New York (Midtown)（2027年版）", country: "USA", regFee: 155, peakSupp: 0,
+    courses: {
+      "vacation-16":  { name:"Vacation English (16L/週, Tourist visa)",  type:"group", prices:[425,400,375,350],     brackets:[1,4,12,24], commission:0.25, note:RN_NOTE },
+      "vacation-20":  { name:"Vacation English (20L/週, Tourist visa)",  type:"group", prices:[475,450,425,400],     brackets:[1,4,12,24], commission:0.25 },
+      "intensive-22": { name:"Intensive English (22L/週, Student visa)", type:"group", prices:[500,475,450,425,375], brackets:[1,4,12,24,36], commission:0.25 },
+      "intensive-30": { name:"Intensive English (30L/週, Student visa)", type:"group", prices:[575,550,525,500,450], brackets:[1,4,12,24,36], commission:0.25 },
+      "business-20":  { name:"Business English (20L/週, Tourist visa)",  type:"group", prices:[475,450,425,400],     brackets:[1,4,12,24], commission:0.25 },
+      "business-22":  { name:"Business English (22L/週, Student visa)",  type:"group", prices:[500,475,450,425,375], brackets:[1,4,12,24,36], commission:0.25 },
+      "toefl-20":     { name:"TOEFL Success (20L/週, Tourist visa・最長12週)", type:"group", prices:[475,450,425], brackets:[1,4,12], commission:0.25 },
+      "toefl-22":     { name:"TOEFL Success (22L/週, Student visa・最長12週)", type:"group", prices:[500,475,450], brackets:[1,4,12], commission:0.25 },
+      "eap-22":       { name:"English for Academic Purposes (22L/週, Student visa)", type:"group", prices:[500,475,450,425,375], brackets:[1,4,12,24,36], commission:0.25 },
+      "electives-10": { name:"Electives 午後選択クラス (10L/週・他コースに追加)", type:"group", prices:[180,162,121], brackets:[1,4,12], commission:0.25, note:"メインコースに追加する選択クラス。登録費は「なし」を選択（メインコース側で計上）。24週以上の料金はPrice Listに記載なし" },
+      "pro-group-15": { name:"Professional Group (15h/週・朝)",            type:"group", prices:[775,695,650,630],     brackets:[1,2,3,6], commission:0.25, note:"Executive English: 60分レッスン・最大6名" },
+      "pro-group-18": { name:"Professional Group + 3 (18h/週・個人3h込)",  type:"group", prices:[1075,995,950,930],    brackets:[1,2,3,6], commission:0.25 },
+      "pro-combo-30": { name:"Professional Combination (30h/週・グループ+個人)", type:"group", prices:[2400,2130,2050,1970], brackets:[1,2,3,6], commission:0.25 },
+      "1to1-10h":     { name:"Private Lessons 10h package（General/Teen English）", type:"rennert-fixed", fixedPrice:1050, commission:0.25 },
+      "1to1-20h":     { name:"Private Lessons 20h package（General/Teen English）", type:"rennert-fixed", fixedPrice:1900, commission:0.25 },
+      "1to1-35h":     { name:"Private Lessons 35時間以上 $85/h（General/Teen English）", type:"1to1", pricePerHour:85,  defaultHours:10, commission:0.25, note:"総時間数（時間/週×週数）が35時間以上の場合の単価" },
+      "pro-1to1-5":   { name:"Professional English 個人 5〜10時間 $135/h",  type:"1to1", pricePerHour:135, defaultHours:5,  commission:0.25, note:"総時間数（時間/週×週数）で単価が変わります。5〜10h: $135・11h〜: $125・20h〜: $115" },
+      "pro-1to1-11":  { name:"Professional English 個人 11時間以上 $125/h", type:"1to1", pricePerHour:125, defaultHours:11, commission:0.25, note:"総時間数11〜19時間の単価" },
+      "pro-1to1-20":  { name:"Professional English 個人 20時間以上 $115/h", type:"1to1", pricePerHour:115, defaultHours:20, commission:0.25, note:"総時間数20時間以上の単価" },
+    },
+    accom: {
+      "none":                 { name:"なし", low:0, peak:0 },
+      "homestay-bk-bb":       { name:"Homestay Brooklyn/Queens・Breakfast 7days（最短2週）", low:420, peak:420, placementFee:125, rennertSummer:true },
+      "homestay-bk-b5d":      { name:"Homestay Brooklyn/Queens・B+Dinner 5days（最短2週）",  low:515, peak:515, placementFee:125, rennertSummer:true, halfBoard:true },
+      "homestay-bk-b7d":      { name:"Homestay Brooklyn/Queens・B+Dinner 7days（最短2週）",  low:550, peak:550, placementFee:125, rennertSummer:true, halfBoard:true },
+      "homestay-mh-bb":       { name:"Homestay Manhattan・Breakfast 7days（最短2週）",       low:595, peak:595, placementFee:125, rennertSummer:true },
+      "homestay-mh-b5d":      { name:"Homestay Manhattan・B+Dinner 5days（最短2週）",        low:755, peak:755, placementFee:125, rennertSummer:true, halfBoard:true },
+      "residence-single":     { name:"Student Residence・Standard Single 共用バス",          low:630, peak:630, placementFee:125 },
+      "residence-uws":        { name:"Student Residence・Upper West Side Single ensuite",   low:750, peak:750, placementFee:125 },
+      "residence-midtown":    { name:"Student Residence・Midtown Single ensuite",           low:850, peak:850, placementFee:125 },
+      "apt-studio-single":    { name:"Apartment・Studio Single（18歳以上・デポジット$500）", low:850, peak:850, placementFee:125 },
+    },
+    airports: { "LaGuardia / JFK (one way)":225, "Newark NJ (one way)":275 }
+  };
+  PRIVATE_LESSON_PRICES.rennert["new-york-2027"] = 85;
+  PRICE_YEARS_OVERRIDE.rennert = { "new-york":[2026], "new-york-2027":[2027] };
+
+  // ---- Mandarin House（中国語・USD建て）-------------------------------------
+  // 出典: 2026 Mandarin House USD Pricelist（2027年版未受領）
+  // ・開始日: 祝日を除く毎週月曜。春節休み 2/14〜2/22 は授業なし
+  // ・Price Listに都市（キャンパス）の記載なし → 申込時に要確認
+  const MH_CM = 0; // コミッション（要確認）
+  const MH_NOTE = "2026年版USD Price List。📝コミッション率未確認のため0%で計算。開始日: 祝日を除く毎週月曜・春節休み2/14〜2/22は授業なし。手動追加: 教材(MH Textbook) $29.42・eGrammar Video $80.90・LOA 1-3ヶ月$125.03/4-6ヶ月$198.58・New Arrival Orientation $95.61・清掃$125.03/週・延泊（ホームステイ$68.40/泊・スタジオ$83.11/泊）";
+  const mhTut = (label, p) => ({ name:`${label} $${p}/レッスン`, type:"1to1", pricePerHour:p, hoursLabel:"レッスン数/週", unitName:"レッスン", defaultHours:10, commission:MH_CM, note:"単価は総レッスン数（レッスン数/週×週数）の区分で選択: 20回〜/40回〜/80回〜/160回〜" });
+  SCHOOLS.mandarin_house = {
+    name: "Mandarin House（中国語）",
+    currency: "USD",
+    campuses: {
+      "china": {
+        name: "China（キャンパス共通 USD Price List）", country: "China", regFee: 100.03, peakSupp: 0,
+        courses: {
+          "g30": { name:"Comprehensive G30（30レッスン/週）",  type:"group", prices:[604.57,592.80,573.68,548.68], brackets:[1,3,6,24], commission:MH_CM, note:MH_NOTE },
+          "g20": { name:"Conversational G20（20レッスン/週）", type:"group", prices:[425.11,416.29,403.05,385.40], brackets:[1,3,6,24], commission:MH_CM, note:MH_NOTE },
+          "c30": { name:"Cultural Immersion C30（30レッスン/週・最長5週）", type:"group", prices:[648.70,639.88], brackets:[1,3], commission:MH_CM, note:"6週以上の料金はPrice ListでN/A。"+MH_NOTE },
+          "pt-g2-12": { name:"Part Time G2 12週（固定額）", type:"fixed", fixedPrice:585.45,  commission:MH_CM, note:"週数に関係なく固定額" },
+          "pt-g2-24": { name:"Part Time G2 24週（固定額）", type:"fixed", fixedPrice:1098.82, commission:MH_CM, note:"週数に関係なく固定額" },
+          "pt-g2-36": { name:"Part Time G2 36週（固定額）", type:"fixed", fixedPrice:1596.01, commission:MH_CM, note:"週数に関係なく固定額" },
+          "pt-g2-48": { name:"Part Time G2 48週（固定額）", type:"fixed", fixedPrice:2034.36, commission:MH_CM, note:"週数に関係なく固定額" },
+          "1to1-20":  mhTut("中国語 個人 1-on-1 対面 20回〜",  41.19),
+          "1to1-40":  mhTut("中国語 個人 1-on-1 対面 40回〜",  38.25),
+          "1to1-80":  mhTut("中国語 個人 1-on-1 対面 80回〜",  35.30),
+          "1to1-160": mhTut("中国語 個人 1-on-1 対面 160回〜", 32.36),
+          "online-20":  mhTut("中国語 個人 1-on-1 オンライン 20回〜",  36.77),
+          "online-40":  mhTut("中国語 個人 1-on-1 オンライン 40回〜",  33.83),
+          "online-80":  mhTut("中国語 個人 1-on-1 オンライン 80回〜",  30.89),
+          "online-160": mhTut("中国語 個人 1-on-1 オンライン 160回〜", 27.95),
+          "camp-focus": { name:"Teens/Juniors Camp \"Language Focus\"（登録・20L/週・教材込）", type:"group", prices:[554.56,545.73,532.49,514.84], brackets:[1,2,4,6], regFee:0, commission:MH_CM, note:"夏6〜8月・冬12〜1月。9:00-15:00 月〜金" },
+          "camp-plus":  { name:"Teens/Juniors Camp \"Language Plus\"（+昼食6回/週・文化WS・土曜遠足）", type:"group", prices:[917.89,894.36,866.41,832.57], brackets:[1,2,4,6], regFee:0, commission:MH_CM, note:"宿泊・送迎は含まない" },
+          "camp-all":   { name:"Teens/Juniors Camp \"All Inclusive\"（+ホームステイ個室2食・手配・空港送迎込）", type:"group", prices:[1687.21,1646.03,1598.95,1547.47], brackets:[1,2,4,6], regFee:0, commission:MH_CM, note:"宿泊・送迎込のため宿泊・空港送迎は追加しないでください" },
+        },
+        accom: {
+          "none": { name:"なし", low:0, peak:0 },
+          "homestay": { name:"Homestay 個室・2食（1-3週$425.11/4-8週$395.69/9週+$366.27）", tiers:{ brackets:[1,4,9], prices:[425.11,395.69,366.27] }, placementFee:144.16 },
+          "studio":   { name:"Private Studio Apartment（4週〜・4-8週$513.37/9週+$483.95）",  tiers:{ brackets:[1,9],   prices:[513.37,483.95] }, placementFee:144.16 },
+        },
+        airports: { "Airport Transfer（片道）":114.74, "Airport Transfer（往復）":229.48 }
+      }
+    }
+  };
+  CURRENCIES.mandarin_house = "USD";
+  PRIVATE_LESSON_PRICES.mandarin_house = { "china": 41.19 };
+  PRICE_YEARS_OVERRIDE.mandarin_house = { "china": [2026] };
+})();

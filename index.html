@@ -132,7 +132,7 @@ if(sessionStorage.getItem("getc_auth")==="1"){document.addEventListener("DOMCont
 else{document.addEventListener("DOMContentLoaded",()=>{const i=document.getElementById("pw-input");if(i)i.focus();});}
 </script>
 <div class="app">
-  <h1>海外プログラム見積計算ツール <span id="app-version" style="font-size:11px;color:#999;font-weight:400">ver 2026-11-18c</span></h1>
+  <h1>海外プログラム見積計算ツール <span id="app-version" style="font-size:11px;color:#999;font-weight:400">ver 2026-12-14a</span></h1>
 
   <!-- 保存済み見積もり -->
   <div class="card">
@@ -304,7 +304,7 @@ else{document.addEventListener("DOMContentLoaded",()=>{const i=document.getEleme
   <div id="print-area" style="display:none"></div>
 </div>
 
-<script src="school_data.js?v=2026-11-05a"></script>
+<script src="school_data.js?v=2026-12-14a"></script>
 <script>
 // ===================== DATA（学校データはschool_data.jsに移動） =====================
 // ビジネススクール（手入力）疑似スクール：価格リストがなく都度リサーチするプログラム用
@@ -456,7 +456,8 @@ function shortName(name) {
     .replace("ILSC & Greystone Canada【Q4 2026 日本向け特別価格】", "ILSC/Greystone Q4特価")
     .replace("BEI（Bilingual Education Institute）Houston", "BEI Houston")
     .replace("Duke Language School（Bangkok・タイ語）", "Duke Bangkok")
-    .replace("KAPITO Sprachschule（Münster）", "KAPITO");
+    .replace("KAPITO Sprachschule（Münster）", "KAPITO")
+    .replace("Mandarin House（中国語）", "Mandarin House");
 }
 
 function renderTabs() {
@@ -1538,10 +1539,12 @@ function calcAll() {
         subLocal+=t; commLocal+=t*course.commission;
         subItems.push({label:`${course.name}（${weeks}週）`,local:t});
         // 2026年版価格表: SSP ¥30,000/24週ごと・ACR-I ¥30,000(60日以上)・ビザ延長 ¥30,000/30日ごと
-        const sspCount=Math.floor(weeks/24);
+        // SSP・ACR-I・ビザ延長はGrandLine（フィリピン）固有。同じ「週数別総額表」型を使う他校のキャンプには加算しない
+        const _isGL=b.school==="grandline";
+        const sspCount=_isGL?Math.floor(weeks/24):0;
         if(sspCount>0){const ssp=sspCount*30000;subLocal+=ssp;subItems.push({label:`SSP費用 ¥30,000 × ${sspCount}回`,local:ssp,formula:`30000*${sspCount}`});}
-        if(weeks>=9){subLocal+=30000;subItems.push({label:`ACR-I ¥30,000（60日以上）`,local:30000});}
-        const vext=Math.max(0,Math.ceil((weeks*7-30)/30));
+        if(_isGL&&weeks>=9){subLocal+=30000;subItems.push({label:`ACR-I ¥30,000（60日以上）`,local:30000});}
+        const vext=_isGL?Math.max(0,Math.ceil((weeks*7-30)/30)):0;
         if(vext>0){const va=vext*30000;subLocal+=va;subItems.push({label:`ビザ延長 ¥30,000 × ${vext}回（30日ごと）`,local:va,formula:`30000*${vext}`});}
       } else if(course.type==="fixed"){
         const t=course.fixedPrice||0;subLocal+=t;commLocal+=t*course.commission;subItems.push({label:`${course.name}（固定料金）`,local:t});
@@ -1696,7 +1699,7 @@ function calcAll() {
       if(["elc_brighton","elc_chester","elc_eastbourne"].includes(b.school)){const campD=getCampData(b.school,b.campus);if(campD?.peakStart){const esw=calcCustomSummerWeeks(b.start,b.end,campD.peakStart,campD.peakEnd);if(esw>0&&campD.peakSupp>0){subLocal+=campD.peakSupp*esw;subItems.push({label:`サマーサプリメント × ${esw}週`,local:campD.peakSupp*esw,formula:`${campD.peakSupp}*${esw}`});}}if(hasChristmas(b.start,b.end)&&accom.halfBoard){subLocal+=50;subItems.push({label:`Christmas supplement`,local:50});}}
       if(b.school==="manhattan"){const mhsw=calcCustomSummerWeeks(b.start,b.end,"06-09","09-20");if(mhsw>0){subLocal+=30*mhsw;subItems.push({label:`夏季サプリメント × ${mhsw}週`,local:30*mhsw,formula:`30*${mhsw}`});}}
       if(b.school==="rennert"&&accom.rennertSummer){const rsw=calcCustomSummerWeeks(b.start,b.end,"06-01","08-31");if(rsw>0){subLocal+=35*rsw;subItems.push({label:`サマーサプリメント × ${rsw}週`,local:35*rsw,formula:`35*${rsw}`});}if(hasChristmas(b.start,b.end)){subLocal+=50;subItems.push({label:`Christmas supplement`,local:50});}}
-      if(b.dietWeeks&&parseInt(b.dietWeeks)>0){const dr=b.school==="wse"?50:(b.school==="manhattan"?0:33);if(dr>0){const d=dr*parseInt(b.dietWeeks);subLocal+=d;subItems.push({label:`特別食追加 × ${b.dietWeeks}週`,local:d,formula:`${dr}*${parseInt(b.dietWeeks)}`});}}
+      if(b.dietWeeks&&parseInt(b.dietWeeks)>0){const dr=b.school==="wse"?50:(b.school==="manhattan"?0:(b.school==="rennert"?45:33));if(dr>0){const d=dr*parseInt(b.dietWeeks);subLocal+=d;subItems.push({label:`特別食追加 × ${b.dietWeeks}週`,local:d,formula:`${dr}*${parseInt(b.dietWeeks)}`});}}
       const grp=getGroup(b.school,b.campus);
       grp.items.push({section:`宿泊 ${i+1}: ${accom.name}`,lines:subItems,subtotal:subLocal});grp.totalLocal+=subLocal;
       const el=document.getElementById("a"+b.id+"-sub");if(el)el.textContent=fmtC(subLocal,currency);
