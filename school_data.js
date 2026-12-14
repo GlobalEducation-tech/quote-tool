@@ -4001,3 +4001,145 @@ PRICE_YEARS_OVERRIDE.anglocontinental = { "bournemouth": [2026], "bournemouth-20
   PRIVATE_LESSON_PRICES.mandarin_house = { "china": 41.19 };
   PRICE_YEARS_OVERRIDE.mandarin_house = { "china": [2026] };
 })();
+
+// =====================================================================
+// 2026-12-14 追加: WSE Wimbledon 2027年版 / London School of English 2027年版
+// ・どちらも別キャンパス「〜-2027」として2026年版と併存（開始日に応じて選択）
+// 出典: 2027-WSE-Adults-Course-Dates-and-Fees.pdf（LAST UPDATE 04/09/26）
+//       2027 London School of English Course Guide（Course Schedule & Fees）
+// =====================================================================
+(function(){
+  const NOMAT = { type:"fixed", fee:0 };           // 教材費込みコース用
+  const wk = (ranges)=>{ const o={}; ranges.forEach(([a,b,p])=>{ for(let w=a;w<=b;w++) o[w]=p; }); return o; };
+
+  // ================= WSE Wimbledon 2027（GBP）=================
+  // ・登録費£65（2026: £60）・教材費は週数ブラケットで自動計上（1-3週£45/4-8週£55/9-12週£70/13-23週£85/24-35週£95/36週+£110）
+  // ・宿泊は全タイプ初週£60加算（placementFee）・ホームステイ夏季£20/週（6/26〜8/1）
+  // ・自動計算なし（note参照）: 特別食£50/週・クリスマス2週間ホームステイ£80/週・Flexi Cancellation £10/週(上限£100)
+  // ・休校: 1/1, 3/26, 3/29, 5/3, 5/31, 8/30（祝日週は火曜開始・授業料減額なし）、12/17〜2028/1/4
+  const STD = wk([[1,4,455],[5,11,430],[12,23,377],[24,36,326]]);
+  const INT = wk([[1,4,513],[5,11,486],[12,23,408],[24,36,357]]);
+  const ESS = wk([[1,4,397],[5,11,374],[12,23,346],[24,36,295]]);
+  const W27 = "2027年版。";
+  if (SCHOOLS.wse) {
+    SCHOOLS.wse.campuses["wimbledon"].name = "Wimbledon（2026年版）";
+    SCHOOLS.wse.campuses["wimbledon-2027"] = {
+      name: "Wimbledon（2027年版）", country: "UK", regFee: 65, peakSupp: 0,
+      accomPeakStart: "06-26", accomPeakEnd: "08-01",
+      materialsFee: { type:"bracket", brackets:[{maxWeeks:3,fee:45},{maxWeeks:8,fee:55},{maxWeeks:12,fee:70},{maxWeeks:23,fee:85},{maxWeeks:35,fee:95},{maxWeeks:999,fee:110}] },
+      courses: {
+        "standard":  { name:"General English Standard (21h/week)",    type:"wse", wseType:"standard",  commission:0.25, weeklyPrices:STD, note:W27+"値上げ（2026: £439〜）。1-50週・毎週月曜開始（祝日週は火曜）。Essential＋Option 1つも同額。" },
+        "intensive": { name:"General English Intensive (24.5h/week)", type:"wse", wseType:"intensive", commission:0.25, weeklyPrices:INT, note:W27+"Standard＋Option 1つ（Communication Skills/Grammar & Writing/IELTS & Academic Writing/Cambridge Exam Skills/Employment Skills/Ai Study Skills）。" },
+        "essential": { name:"General English Essential (17.5h/week)", type:"wse", wseType:"essential", commission:0.25, weeklyPrices:ESS, note:W27+"午前のみ。" },
+        "business":  { name:"Business English & Professional Skills (21h/week)", type:"wse", wseType:"standard", commission:0.25, weeklyPrices:STD, note:W27+"B2〜C1・18歳+・1-12週・毎週月曜開始。" },
+        "beginners": { name:"Beginners Standard (A1-A2・21h/week)", type:"wse", wseType:"standard", commission:0.25, weeklyPrices:STD, note:W27+"開始日: 1/4, 5/10, 9/6（期間中Flexi Start可）・1-10週。Essential Beginners(17.5h)はEssential料金。" },
+        "ielts-standard": { name:"IELTS Preparation with Pre-Sessional Academic English (21h/week)", type:"wse", wseType:"standard", commission:0.25, weeklyPrices:STD, note:W27+"開始日: 1/4, 3/15, 5/24, 7/26, 10/11（Flexi Start可）。IELTS試験料約£290は別途（Add-onで追加）。" },
+        "ielts-express": { name:"IELTS Express Academic (21h/week・4週 6/28-7/23)", type:"wse", wseType:"standard", commission:0.25, weeklyPrices:wk([[1,4,455]]), note:W27+"新設。6/28〜7/23の4週・B2〜C1。試験7/24(CB)・試験料約£290別途。" },
+        "cambridge": { name:"Cambridge Exam Prep B2 First / C1 Advanced / C2 Proficiency (21h/week)", type:"wse", wseType:"standard", commission:0.25, weeklyPrices:STD, note:W27+"開始日: 1/4, 4/5, 10/4（各1-10週）・夏期B2/C1は7/5-8/27（1-8週）。試験料別途: B2 £265・C1 £270・C2 £275。" },
+        "oet":       { name:"OET Preparation (24.5h・1週)", type:"group", prices:[540], brackets:[1], fixedWeeks:1, regFee:0, materialsFee:NOMAT, commission:0.25, note:W27+"新設。1週£540（教材費・登録費込 → 登録費£0）。開始日: 3/15, 6/14, 9/20, 11/29。20歳+。OET試験は本人がOETに直接申込。" },
+        "30plus":    { name:"30+ English for Life and Work (21h/week・夏季のみ)", type:"wse", wseType:"standard", materialsFee:NOMAT, commission:0.25, weeklyPrices:wk([[1,4,455],[5,7,430]]), note:W27+"30歳+・最大10名。7/5〜8/16の月曜開始・8/20終了・1-7週。教材費込。" },
+        "50plus":    { name:"50+ English & Culture: Experience London (25h/week・1-2週)", type:"firstN", firstWeeks:1, firstPrice:825, addlPrice:720, materialsFee:NOMAT, commission:0.25, note:W27+"1週£825（初週土曜遠足込）/2週£1,545。開始日: 7/19, 8/9, 9/20。50歳+・最大12名。教材費込。" },
+        "50plus-nosat": { name:"50+ English & Culture（1週・土曜遠足なし）", type:"group", prices:[720], brackets:[1], fixedWeeks:1, materialsFee:NOMAT, commission:0.25, note:W27+"1週のみ£720（土曜遠足なし）。" },
+        "global-leaders": { name:"Global Leaders 17-21歳 (23.5h/week・1-4週)", type:"group", prices:[645], brackets:[1], materialsFee:NOMAT, commission:0.25, note:W27+"7/5〜7/30・Flexi Start/Finish。B2〜C2・最大16名。教材費込。" },
+        "1to1":      { name:"One-to-One (per lesson £90・60分)", type:"wse-1to1", pricePerLesson:90, materialsFee:NOMAT, commission:0.25, note:W27+"週1〜21レッスン・対面/オンライン。15L=£1,350/18L=£1,620/21L=£1,890。教材費込。" },
+        "addon-1to1": { name:"Add-on One-to-One（1セッション105分）週1/2/3回＝£140/£280/£420 ※週数欄=週数、メインコースと併用", type:"group", prices:[140], brackets:[1], regFee:0, materialsFee:NOMAT, commission:0.25, note:W27+"週1回£140/週。2回なら2倍・3回なら3倍で手動調整。メインコースの別行として追加（登録費・教材費は二重計上しないよう0）。" },
+        "addon-2to1": { name:"Add-on Two-to-One（1人あたり・105分）週1/2/3回＝£95/£190/£285", type:"group", prices:[95], brackets:[1], regFee:0, materialsFee:NOMAT, commission:0.25, note:W27+"2名同時申込・同レベル。週1回£95/人。" },
+      },
+      accom: {
+        "none":                   { name:"なし", low:0, peak:0 },
+        "hs-std-bd":              { name:"Homestay Standard・Breakfast & dinner full week（16+）",        low:280, peak:300, placementFee:60, halfBoard:true },
+        "hs-std-bd5":             { name:"Homestay Standard・朝食毎日＋夕食(日-木)（18+）",               low:255, peak:275, placementFee:60, halfBoard:true },
+        "hs-std-bo":              { name:"Homestay Standard・Breakfast only（18+）",                       low:230, peak:250, placementFee:60 },
+        "hs-std-sc":              { name:"Homestay Standard・Self catering（18+）",                        low:205, peak:225, placementFee:60 },
+        "hs-z56-bd":              { name:"Homestay Standard Zones 5&6・Breakfast & dinner（16+）",         low:260, peak:280, placementFee:60, halfBoard:true },
+        "hs-z56-bd5":             { name:"Homestay Standard Zones 5&6・朝食毎日＋夕食(日-木)（18+）",      low:235, peak:255, placementFee:60, halfBoard:true },
+        "hs-z56-bo":              { name:"Homestay Standard Zones 5&6・Breakfast only（18+）",             low:210, peak:230, placementFee:60 },
+        "hs-z56-sc":              { name:"Homestay Standard Zones 5&6・Self catering（18+）",              low:185, peak:205, placementFee:60 },
+        "hs-stdplus-bd":          { name:"Homestay Standard Plus（専用バス）・Breakfast & dinner（16+）",  low:330, peak:350, placementFee:60, halfBoard:true },
+        "hs-stdplus-bd5":         { name:"Homestay Standard Plus・朝食毎日＋夕食(日-木)（18+）",           low:300, peak:320, placementFee:60, halfBoard:true },
+        "hs-stdplus-bo":          { name:"Homestay Standard Plus・Breakfast only（18+）",                  low:270, peak:290, placementFee:60 },
+        "hs-stdplus-sc":          { name:"Homestay Standard Plus・Self catering（18+）",                   low:255, peak:275, placementFee:60 },
+        "hs-superior-bd":         { name:"Homestay Superior（専用バス・徒歩圏）・Breakfast & dinner（16+）", low:375, peak:395, placementFee:60, halfBoard:true },
+        "hs-superior-bd5":        { name:"Homestay Superior・朝食毎日＋夕食(日-木)（18+）",                low:350, peak:370, placementFee:60, halfBoard:true },
+        "hs-superior-bo":         { name:"Homestay Superior・Breakfast only（18+）",                       low:325, peak:345, placementFee:60 },
+        "hs-superior-sc":         { name:"Homestay Superior・Self catering（18+）",                        low:310, peak:330, placementFee:60 },
+        "queens-lodge-ensuite":   { name:"Queens Lodge（Superior）・Single ensuite",                       low:430, peak:430, placementFee:60 },
+        "queens-lodge-privbath":  { name:"Queens Lodge（Superior）・Single private bathroom",              low:405, peak:405, placementFee:60 },
+        "queens-lodge-large":     { name:"Queens Lodge（Superior）・Large room ensuite",                   low:455, peak:455, placementFee:60 },
+        "kings-lodge-ensuite":    { name:"Kings Lodge（Superior）・Single ensuite",                        low:405, peak:405, placementFee:60 },
+        "kings-lodge-large":      { name:"Kings Lodge（Superior）・Large room ensuite",                    low:455, peak:455, placementFee:60 },
+        "kings-lodge-twin":       { name:"Kings Lodge（Superior）・Twin ensuite（1人あたり・2名同行のみ）", low:320, peak:320, placementFee:60 },
+        "beverley-lodge-ensuite": { name:"Beverley Lodge（Standard Plus）・Single ensuite",                low:305, peak:305, placementFee:60 },
+        "beverley-lodge-large":   { name:"Beverley Lodge（Standard Plus）・Large single ensuite",          low:345, peak:345, placementFee:60 },
+        "justin-james-ensuite":   { name:"Justin James Serviced・Single ensuite（最短2週）",               low:440, peak:440, placementFee:60 },
+        "justin-james-large":     { name:"Justin James Serviced・Large room ensuite（最短2週）",           low:470, peak:470, placementFee:60 },
+        "justin-james-twin":      { name:"Justin James Serviced・Twin/Double ensuite（1人あたり・最短2週）", low:335, peak:335, placementFee:60 },
+        "signal-house-to0831":    { name:"Signal House・Superior single ensuite（〜2027/8/31 £465）",      low:465, peak:465, placementFee:60 },
+        "signal-house-from0901":  { name:"Signal House・Superior single ensuite（2027/9/1〜 £495）",       low:495, peak:495, placementFee:60 },
+      },
+      airports: {
+        "Heathrow (single)":180, "Heathrow (return)":325, "Gatwick (single)":210, "Gatwick (return)":380,
+        "Stansted (single)":300, "Stansted (return)":540, "City (single)":190, "City (return)":340,
+        "Luton (single)":250, "Luton (return)":450, "St Pancras (single)":175, "St Pancras (return)":315,
+        "空港アシスト・チェックイン":60, "祝日送迎加算（1回）":60, "追加乗客（片道）":60, "追加乗客（往復）":110,
+        "試験料 IELTS（概算）":290, "試験料 B2 First":265, "試験料 C1 Advanced":270, "試験料 C2 Proficiency":275,
+      }
+    };
+    PRIVATE_LESSON_PRICES.wse["wimbledon-2027"] = 90;
+    PRICE_YEARS_OVERRIDE.wse = { "wimbledon":[2026], "wimbledon-2027":[2027] };
+  }
+
+  // ================= London School of English 2027（GBP）=================
+  // ・登録費: オンライン予約£95（既定）/ メール申込£125 / オンラインコース£35
+  // ・Ages 20+（GE）・25+（Business, 最大6名）・休校: 3/26-3/29, 12/21-2028/1/1
+  // ・⚠️2027年版ガイドに宿泊料金の掲載なし → 宿泊は2026年版料金を⚠️付きで暫定掲載
+  // ・2027年版で掲載なし: TOLES Advanced Exam Prep（単独）・Legal English 4週のみ → 3週/4週の2本立てに変更
+  // ・English and Art（2週・9/13開始）は「要問合せ」のため未登録
+  if (SCHOOLS.lse) {
+    const L27 = "2027年版。";
+    const hp26 = SCHOOLS.lse.campuses["holland-park"];
+    hp26.name = "Holland Park（2026年版）";
+    const acc27 = { "none": { name:"なし", low:0, peak:0 } };
+    Object.entries(hp26.accom).forEach(([k,a])=>{ if (k!=="none") acc27[k] = Object.assign({}, a, { name:"⚠️2026年版料金（2027年版未受領）" + a.name }); });
+    SCHOOLS.lse.campuses["holland-park-2027"] = {
+      name: "Holland Park（2027年版）", country: "UK", regFee: 95, peakSupp: 0,
+      courses: {
+        "ge-fulltime":     { name:"General English Full Day (24h/week)",                     type:"group", prices:[720,685,649,595], brackets:[1,5,13,24], commission:0.25, note:L27+"値上げ（2026: £695/650/620）・24週以上£595が新設。毎週月曜開始・Lv3-7・最大10名・20歳+。" },
+        "ge-pt-am":        { name:"General English Morning (12h/week)",                      type:"group", prices:[495,455,430], brackets:[1,5,13], commission:0.25, note:L27+"2026: £460/420/390。09:30-12:15。" },
+        "ge-pt-pm":        { name:"General English Afternoon (12h/week)",                    type:"group", prices:[375,350,330], brackets:[1,5,13], commission:0.25, note:L27+"2026: £355/325/310。13:15-16:00。" },
+        "ge-combination":  { name:"General English + Individual Tuition (27h/week)",         type:"group", prices:[2100], brackets:[1], commission:0.25, note:L27+"2026: £1,975。Lv3-7。" },
+        "ge-business":     { name:"General English + Business English (27h/week)",           type:"group", prices:[1305], brackets:[1], commission:0.25, note:L27+"2026: £1,240。Lv5-7。" },
+        "beginners-4wk":   { name:"Beginners English (Lv2-3・15h/週 午前・4週固定)",          type:"group", prices:[2396], brackets:[1], fixedWeeks:4, commission:0.25, note:L27+"⚠️ガイドの「Weekly Fee」欄£599を週額と解釈し£599×4週=£2,396（2026年版は4週総額£2,300）→ 総額£599の可能性もあるため申込前に学校へ要確認。開始日: 1/4, 2/1, 3/1, 4/5, 5/3, 6/7, 7/5, 8/2, 9/6, 10/4, 11/1。" },
+        "fifty-plus":      { name:"50+ English & Cultural Programme (25h/週・1-2週)",         type:"group", prices:[975], brackets:[1], commission:0.25, note:L27+"新設（2026年版の50+プログラムから改定）。1週£975/2週£1,950。1週開始: 4/5, 4/12, 6/14, 6/21, 8/30, 9/6, 11/29, 12/6・2週開始: 4/5, 6/14, 8/30, 11/29。Lv4-5。" },
+        "ge-christmas":    { name:"General English & Christmas Excursions (25h/週・1週)",     type:"group", prices:[975], brackets:[1], commission:0.25, note:L27+"新設。開始日: 12/6, 12/13。Lv4-5。" },
+        "biz-pt-am":       { name:"Business & Professional English Morning (15h/week)",      type:"group", prices:[920],  brackets:[1], commission:0.25, note:L27+"2026: £885。最大6名・25歳+・Lv5-8。" },
+        "biz-pt-pm":       { name:"Business & Professional English Afternoon (15h/week)",    type:"group", prices:[810],  brackets:[1], commission:0.25, note:L27+"2026: £780。" },
+        "biz-fulltime":    { name:"Business & Professional English Full Day (30h/week)",     type:"group", prices:[1490], brackets:[1], commission:0.25, note:L27+"2026: £1,430。" },
+        "biz-combination": { name:"Business & Professional English + Individual Tuition (15h+15h/週)", type:"group", prices:[2415], brackets:[1], commission:0.25, note:L27+"2026: £2,325。" },
+        "voice-combo":     { name:"Business & Professional English + Voice & Accent Training (15h+10h/週)", type:"group", prices:[2184], brackets:[1], commission:0.25, note:L27+"2026: £2,100。" },
+        "english-hr":      { name:"English for Human Resources Professionals (30h/週・1週)",  type:"group", prices:[1570], brackets:[1], commission:0.25, note:L27+"2026: £1,510。開始日: 3/1, 5/17, 10/4。" },
+        "english-banking": { name:"English for Banking & Finance (30h/週・1週)",              type:"group", prices:[1570], brackets:[1], commission:0.25, note:L27+"2026: £1,510。開始日: 2/22, 5/10, 9/27。" },
+        "english-medical": { name:"English for Medical Purposes (30h/週・1週)",               type:"group", prices:[1570], brackets:[1], commission:0.25, note:L27+"新設。開始日: 1/25, 5/24, 10/11。" },
+        "teacher-training":{ name:"Teacher Training (24h/週・2週固定)",                       type:"group", prices:[1490], brackets:[1], fixedWeeks:2, commission:0.25, note:L27+"新設。⚠️ガイド上£1,490を2週総額と解釈（Legal/IELTSと同様の書式）→ 週額の可能性もあるため要確認。開始日: 3/22, 7/19, 10/18。" },
+        "closed-group":    { name:"On Demand Closed Group（グループ全体額）",                  type:"group", prices:[9750], brackets:[1], commission:0.25, note:L27+"2026: £9,355。グループ全体の額（1人あたりではない）→人数で按分して使用。期間・時間はフレキシブル（単位は要確認）。" },
+        "legal-20-30-3wk": { name:"Legal English 20-30 (24h/週・3週固定)",                     type:"group", prices:[2230], brackets:[1], fixedWeeks:3, commission:0.25, note:L27+"新設の3週版・総額£2,230。開始日: 1/11, 3/1, 4/19, 6/28, 7/26, 9/6, 11/15。" },
+        "legal-20-30":     { name:"Legal English 20-30 (24h/週・4週固定・TOLES試験込)",       type:"group", prices:[2980], brackets:[1], fixedWeeks:4, addFees:[{label:"TOLES試験料", fee:220}], commission:0.25, note:L27+"総額£2,980＋TOLES試験料£220（自動計上）。2026: £2,860＋£156。開始日は3週版と同じ。" },
+        "legal-commercial":{ name:"Legal English 30+ Commercial Lawyers (30h/週・1週)",       type:"group", prices:[1570], brackets:[1], commission:0.25, note:L27+"2026: £1,510。開始日: 2/15, 5/3, 9/20。" },
+        "ielts-4wk":       { name:"IELTS Preparation (24h/週・4週固定)",                       type:"group", prices:[2980], brackets:[1], fixedWeeks:4, commission:0.25, note:L27+"総額£2,980（2026: £2,860）。開始日: 1/11, 3/15, 4/19, 6/28, 10/11。" },
+        "1to1-faceto":     { name:"1:1 Face to Face (Holland Park Gardens)",                  type:"1to1", pricePerHour:109, commission:0.25, note:L27+"2026: £105/h。週15/20/30時間。" },
+        "2to1-faceto":     { name:"2:1 Face to Face (Holland Park Gardens)",                  type:"1to1", pricePerHour:120, commission:0.25, note:L27+"2026: £115/h。" },
+        "1to1-online":     { name:"1:1 Online Lessons",                                       type:"1to1", pricePerHour:79,  regFee:35, commission:0.25, note:L27+"2026: £75/h。オンライン受講の登録費は£35。" },
+        "2to1-online":     { name:"2:1 Online Lessons",                                       type:"1to1", pricePerHour:99,  regFee:35, commission:0.25, note:L27+"2026: £95/h。" },
+        "voice-online":    { name:"Voice & Accent Training (Online)",                         type:"1to1", pricePerHour:105, regFee:35, commission:0.25, note:L27+"2026: £100/h。" },
+        "voice-faceto":    { name:"Voice & Accent Training (Face to Face)",                   type:"1to1", pricePerHour:135, commission:0.25, note:L27+"2026: £130/h。" },
+        "home-tuition-20": { name:"Home Tuition (20h/週・講師宅ホームステイ)",                  type:"group", prices:[2185], brackets:[1], commission:0.25, note:L27+"2026: £2,100。" },
+        "home-tuition-25": { name:"Home Tuition (25h/週・講師宅ホームステイ)",                  type:"group", prices:[2610], brackets:[1], commission:0.25, note:L27+"2026: £2,510。" },
+        "young-adults":    { name:"Young Adults Summer: Business Pioneers 2週 / Global Leaders 4週（15-18歳）", type:"grandline-fixed", priceTable:[0,0,4300,0,7700], commission:0.25, note:L27+"2週£4,300（7/12, 7/26開始）・4週£7,700（7/12開始・2コース連続）。2026: £4,200/£7,400。Lv4-7。" },
+      },
+      accom: acc27,
+      airports: { "Heathrow (arrival)":145, "Heathrow (departure)":135, "City (arrival)":150, "City (departure)":145, "Gatwick/Luton (arrival)":210, "Gatwick/Luton (departure)":200, "Stansted (arrival)":225, "Stansted (departure)":220, "St Pancras (arrival)":130, "St Pancras (departure)":120, "ランチ追加（週）":65, "保険（週）":7, "登録費差額（メール申込£125−£95）":30 }
+    };
+    PRIVATE_LESSON_PRICES.lse["holland-park-2027"] = 109;
+    PRICE_YEARS_OVERRIDE.lse = { "holland-park":[2026], "holland-park-2027":[2027] };
+  }
+})();
