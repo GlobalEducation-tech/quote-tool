@@ -132,7 +132,7 @@ if(sessionStorage.getItem("getc_auth")==="1"){document.addEventListener("DOMCont
 else{document.addEventListener("DOMContentLoaded",()=>{const i=document.getElementById("pw-input");if(i)i.focus();});}
 </script>
 <div class="app">
-  <h1>海外プログラム見積計算ツール <span id="app-version" style="font-size:11px;color:#999;font-weight:400">ver 2026-12-14a</span></h1>
+  <h1>海外プログラム見積計算ツール <span id="app-version" style="font-size:11px;color:#999;font-weight:400">ver 2026-12-14b</span></h1>
 
   <!-- 保存済み見積もり -->
   <div class="card">
@@ -647,7 +647,12 @@ function renderSchoolSection(s, si) {
   const coursesHtml = s.courses.map((b,i)=>renderCourseBlock(b,i,s.id)).join("");
   const accomsHtml  = s.accoms.map((b,i)=>renderAccomBlock(b,i,s.id)).join("");
   const plHtml      = s.privLessons.map((b,i)=>renderPrivLessonBlock(b,i,s.id)).join("");
-  const addonsHtml  = s.addons.map((b,i)=>renderAddonBlock(b,i,s.id)).join("");
+  // ALP・NYU・AMAはAdd-onsとは別カテゴリーとして表示（データはs.addonsのまま＝計算・Excel・保存は従来どおり）
+  const addonsHtml  = s.addons.filter(b=>!SEPARATE_ADDON_TYPES.includes(b.type)).map((b,i)=>renderAddonBlock(b,i,s.id)).join("");
+  const usProgsHtml = s.addons.filter(b=>US_PROG_TYPES.includes(b.type)).map((b,i)=>renderUsProgBlock(b,i,s.id)).join("");
+  const alpItems    = s.addons.filter(b=>b.type==="action-learning");
+  const alpQty      = alpItems.reduce((t,b)=>t+(parseFloat(b.qty)||1),0);
+  const alpIncluded = alpItems.some(b=>b.included);
 
   const glNote = hasGrandline ? `<div style="margin:8px 0;padding:8px 12px;background:#fff8e1;border:0.5px solid #ffe082;border-radius:6px;font-size:12px;color:#795548">⚠️ GrandLineコースには空港送迎が含まれています。</div>` : "";
 
@@ -721,15 +726,25 @@ function renderSchoolSection(s, si) {
           </select>
         </div>
       </div>
-      <div class="field-grid g2" style="margin-top:8px;margin-bottom:0">
+      <div class="field-grid g2" style="margin-top:8px;margin-bottom:0;align-items:start">
         <div class="field">
           <label>追加上乗せ（円）</label>
           <input type="number" value="${s.adjJPY||""}" placeholder="0" min="0" step="1000" onchange="updateSection(${s.id},'adjJPY',this.value)">
-        </div>
-        <div class="field" style="justify-content:flex-end">
-          <div style="font-size:11px;line-height:1.5;color:${(parseFloat(s.adjJPY)||0)<0?"#c0392b":"#666"}">${(parseFloat(s.adjJPY)||0)<0
+          <div style="font-size:11px;line-height:1.5;margin-top:4px;color:${(parseFloat(s.adjJPY)||0)<0?"#c0392b":"#666"}">${(parseFloat(s.adjJPY)||0)<0
             ? `⚠️ マイナス値（${parseFloat(s.adjJPY).toLocaleString()}円）は計算に含めません。割引は「▲ 全体割引（この案）」欄で入力してください`
             : (parseFloat(s.adjJPY)||0)>0 ? `追加上乗せ ${parseFloat(s.adjJPY).toLocaleString()}円：この学校の円建て費用に計上し、粗利に含めます。Excelでは「海外プログラム費用＋追加上乗せ」行も出力します` : `追加上乗せ（粗利に計上）。割引は「▲ 全体割引（この案）」欄で入力してください`}</div>
+        </div>
+        <div class="field">
+          <label>アクションラーニングプロジェクト（¥150,000/件）</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="number" value="${alpQty||""}" placeholder="0" min="0" step="1" style="width:90px" onchange="updateSectionALP(${s.id},'qty',this.value)">
+            <span style="font-size:12px;color:${alpQty>0?"#166534":"#888"}">${alpQty>0?`件　小計 ¥${(150000*alpQty).toLocaleString()}`:"件（0＝なし）"}</span>
+          </div>
+          ${alpQty>0?`<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#444;margin-top:4px;cursor:pointer">
+            <input type="checkbox" ${alpIncluded?"checked":""} onchange="updateSectionALP(${s.id},'included',this.checked)" style="width:16px;height:16px;flex-shrink:0;margin:0">
+            海外プログラム費用の小計に含める（内包）
+          </label>
+          <div style="font-size:11px;color:#888;line-height:1.5">内包時は見積書で円建て費用ではなくプログラム費用の中に表示。粗利への計上は変わりません</div>`:""}
         </div>
       </div>
     </div>
@@ -769,6 +784,13 @@ function renderSchoolSection(s, si) {
       ${glNote}
       <div id="addons-${s.id}">${addonsHtml}</div>
       <button class="btn-add" onclick="addAddonToSection(${s.id})">＋ Add-onを追加</button>
+    </div>
+
+    <!-- NYU SPS・AMA（USD建て・Add-onsから独立） -->
+    <div style="margin-top:10px">
+      <div style="font-size:11px;font-weight:500;color:#666;text-transform:uppercase;margin-bottom:6px">NYU SPS・AMA（USD建て）</div>
+      <div id="usprogs-${s.id}">${usProgsHtml}</div>
+      <button class="btn-add" onclick="addUsProgToSection(${s.id})">＋ NYU・AMAを追加</button>
     </div>`}
   </div>`;
 }
@@ -1013,6 +1035,56 @@ function addAddonToSection(sid) {
 function removeAddon(id) {
   schoolSections.forEach(s=>{s.addons=s.addons.filter(b=>b.id!==id);});
   renderSchoolSections(); calcAll();
+}
+
+// ALP・NYU・AMAはAdd-onsから独立したカテゴリー（データは従来どおりs.addonsに保持）
+const US_PROG_TYPES = ["nyu-sps","ama-3day","ama-5day"];
+const SEPARATE_ADDON_TYPES = ["action-learning", ...US_PROG_TYPES];
+
+// アクションラーニングプロジェクト（追加上乗せの横）: 件数と内包チェック
+function updateSectionALP(sid, field, val) {
+  const s=schoolSections.find(x=>x.id===sid); if(!s) return;
+  const alp=s.addons.filter(b=>b.type==="action-learning");
+  if(field==="qty"){
+    const q=Math.max(0,parseInt(val)||0);
+    const keepIncluded=alp.some(b=>b.included);
+    const firstIdx=s.addons.findIndex(b=>b.type==="action-learning");
+    s.addons=s.addons.filter(b=>b.type!=="action-learning");
+    if(q>0){
+      const item={id:alp[0]?.id||++dIdx, type:"action-learning", qty:q, included:keepIncluded, school:s.school, campus:s.campus};
+      if(firstIdx>=0) s.addons.splice(Math.min(firstIdx,s.addons.length),0,item); else s.addons.push(item);
+    }
+  } else if(field==="included"){
+    alp.forEach(b=>b.included=!!val);
+  }
+  renderSchoolSections(); calcAll();
+}
+
+// NYU SPS・AMA（Add-onsの次の独立カテゴリー）
+function addUsProgToSection(sid) {
+  const s=schoolSections.find(x=>x.id===sid);
+  if(!s) return;
+  s.addons.push({id:++dIdx, type:"nyu-sps", qty:1, markupPct:0, school:s.school, campus:s.campus});
+  renderSchoolSections(); calcAll();
+}
+function renderUsProgBlock(b, i, sid) {
+  const usdPrices = {"nyu-sps":1500,"ama-3day":3200,"ama-5day":4400};
+  const labels = {"nyu-sps":"NYU SPS（$1,500）","ama-3day":"AMA 3 Day（$3,200）","ama-5day":"AMA 5 Day（$4,400）"};
+  const typeOpts = US_PROG_TYPES.map(t=>`<option value="${t}" ${b.type===t?"selected":""}>${labels[t]}</option>`).join("");
+  const baseUSD = usdPrices[b.type];
+  const qty = parseFloat(b.qty)||1;
+  return `<div class="course-block">
+    <div class="block-header"><span class="block-label">NYU・AMA ${i+1}</span><button class="btn btn-sm btn-danger" onclick="removeAddon(${b.id})">削除</button></div>
+    <div class="field-grid g2">
+      <div class="field"><label>プログラム</label><select onchange="updateAddon(${b.id},'type',this.value)">${typeOpts}</select></div>
+      <div class="field"><label>数量</label><input type="number" value="${b.qty||1}" min="1" oninput="updateAddon(${b.id},'qty',this.value)"></div>
+    </div>
+    <div class="field-grid g3">
+      <div class="field"><label>単価（USD）</label><input type="text" value="$${baseUSD.toLocaleString()}" readonly style="background:#f5f5f3;color:#888"></div>
+      <div class="field"><label>上乗せ率（%）</label><input type="number" value="${b.markupPct||0}" min="0" max="100" oninput="updateAddon(${b.id},'markupPct',this.value)"></div>
+      <div class="field"><label>小計（USD）</label><input type="text" value="$${(baseUSD*qty*(1+(parseFloat(b.markupPct)||0)/100)).toLocaleString(undefined,{maximumFractionDigits:0})}" readonly style="background:#f5f5f3;color:#888"></div></div>
+    <div class="subtotal-row"><span class="subtotal-label">小計</span><span class="subtotal-value" id="d${b.id}-sub">—</span></div>
+  </div>`;
 }
 
 // updateCourse: セクション内のコースを更新
@@ -1357,7 +1429,7 @@ function addAddon() {}  // ダミー
 function renderAddonBlock(b, i, sid) {
   const s = schoolSections.find(x=>x.id===sid);
   const hasGrandline = s && s.school === "grandline";
-  const typeBase = ["transfer","materials","exam","action-learning","nyu-sps","ama-3day","ama-5day","jpy-other","other"];
+  const typeBase = ["transfer","materials","exam","jpy-other","other"];
   const typeGrandline = hasGrandline ? ["gl-fieldwork","gl-dinner","gl-lunch","gl-speaking","gl-lesson","gl-night","gl-arrange","gl-meal-breaks","gl-meal-air"] : [];
   const typeLabels = {
     transfer:"空港送迎", materials:"教材費", exam:"試験料",
